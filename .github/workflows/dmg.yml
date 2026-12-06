@@ -1,0 +1,30 @@
+name: Build macOS DMG
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build AuraMusic.dmg
+        run: bash macos/build_dmg.sh
+      - name: Publish DMG on Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Aura Music 1.0.0
+          body: |
+            Unsigned Apple Silicon / Intel Mac build (macOS 12+).
+            First launch: right-click Aura Music → Open.
+            The DMG is attached below.
+          files: build/AuraMusic.dmg
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
