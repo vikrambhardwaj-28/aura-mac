@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aura Music</title>
+<style>
+  :root { color-scheme: dark; --glow: #ff3355; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #050506; color: #f4f4f5; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+  body {
+    background:
+      radial-gradient(70% 55% at 12% 8%, color-mix(in srgb, var(--glow) 70%, transparent), transparent 62%),
+      radial-gradient(55% 45% at 88% 18%, color-mix(in srgb, var(--glow) 40%, #3d9eff), transparent 60%),
+      #050506;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .app { height: 100%; display: flex; flex-direction: column; padding: 14px 16px 108px; }
+  .glass {
+    background: color-mix(in srgb, white 7%, transparent);
+    backdrop-filter: blur(42px) saturate(1.85);
+    -webkit-backdrop-filter: blur(42px) saturate(1.85);
+    border: 1px solid color-mix(in srgb, white 22%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 28%, transparent);
+  }
+  .row { display: flex; gap: 12px; min-height: 0; flex: 1; }
+  aside { width: 210px; border-radius: 22px; padding: 12px; }
+  aside button { display: block; width: 100%; text-align: left; padding: 8px 10px; border-radius: 12px; color: #a1a1aa; }
+  aside button.on, aside button:hover { background: color-mix(in srgb, white 10%, transparent); color: #fff; }
+  main { flex: 1; border-radius: 22px; padding: 18px; overflow: auto; }
+  h1 { margin: 0 0 12px; font-size: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .card { border-radius: 16px; padding: 10px; text-align: left; background: color-mix(in srgb, white 5%, transparent); }
+  .art { aspect-ratio: 1; border-radius: 12px; }
+  .mini { position: fixed; left: 16px; right: 16px; bottom: 14px; border-radius: 22px; overflow: hidden; }
+  .bar { height: 3px; background: color-mix(in srgb, white 12%, transparent); }
+  .bar > i { display: block; height: 3px; background: var(--glow); }
+  .mini-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+  .cover { width: 46px; height: 46px; border-radius: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .grow b, .grow span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grow span { color: #a1a1aa; font-size: 12px; }
+  .play { width: 40px; height: 40px; border-radius: 999px; background: #fff; color: #111; font-weight: 700; }
+  .full { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+  .sheet { width: min(440px, 92vw); border-radius: 24px; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="app"><div class="row"><aside class="glass" id="nav"></aside><main class="glass"><h1 id="title">Listen</h1><div class="grid" id="grid"></div></main></div></div>
+<div class="mini glass" id="mini"></div>
+<script>
+const tracks = [
+  {id:"1",title:"Night Glass",artist:"Vikram",album:"Liquid Hours",duration:214,color:"#ff3355",lyrics:["City lights fold into the glass","Your name sits quiet on the bass"]},
+  {id:"2",title:"Black Orchid",artist:"Sable Room",album:"After Hours",duration:198,color:"#7c5cff",lyrics:["Orchid in a window, no sun","Stay until the record's done"]},
+  {id:"3",title:"Metro Line",artist:"Inner Echo",album:"Platform 4",duration:241,color:"#3d9eff",lyrics:["Doors close, the city slides","Every stop a different ride"]},
+  {id:"4",title:"Soft Static",artist:"Kite & Coil",album:"Low Volume",duration:176,color:"#2ec9a0",lyrics:["Static where the chorus should be","Turn it down, stay close"]},
+  {id:"5",title:"Red Room",artist:"Vikram",album:"Liquid Hours",duration:223,color:"#ff6b2c",lyrics:["Red room, one lamp, two chairs","We talk like the song is there"]},
+  {id:"6",title:"Paper Moon",artist:"Lumen",album:"Folded Sky",duration:205,color:"#f0c14a",lyrics:["Paper moon above the block","Morning can wait"]},
+  {id:"7",title:"Quiet Queue",artist:"Sable Room",album:"After Hours",duration:189,color:"#e85d9a",lyrics:["Next song already knows","Let the fade do the rest"]},
+  {id:"8",title:"Harbour",artist:"North Pier",album:"Salt",duration:256,color:"#4fd1c5",lyrics:["Boats knock the pier in time","Harbour keeps the night"]}
+];
+let i = 0, pos = 0, playing = false, full = false, tab = "home";
+const fmt = s => Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function cur(){ return tracks[i]; }
+function paint(){
+  const t = cur();
+  document.documentElement.style.setProperty("--glow", t.color);
+  const list = tab==="home" ? tracks.slice(0,6) : tracks;
+  document.getElementById("title").textContent = tab==="home" ? "Listen" : "Library";
+  document.getElementById("nav").innerHTML = ["home","library"].map(n => `<button class="${tab===n?"on":""}" data-tab="${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join("");
+  document.getElementById("grid").innerHTML = list.map(tr => `<button class="card" data-id="${tr.id}"><div class="art" style="background:linear-gradient(145deg,${tr.color},#111)"></div><b>${tr.title}</b><div style="color:#a1a1aa;font-size:12px">${tr.artist}</div></button>`).join("");
+  document.getElementById("mini").innerHTML = `<div class="bar"><i style="width:${(pos/t.duration)*100}%"></i></div><div class="mini-row"><div class="cover" style="background:${t.color}"></div><div class="grow"><b>${t.title}</b><span>${t.artist} · ${fmt(pos)} / ${fmt(t.duration)}</span></div><button id="prev">Prev</button><button class="play" id="pp">${playing?"Pause":"Play"}</button><button id="next">Next</button></div>` + (full ? `<div class="full"><div class="sheet glass"><h2>${t.title}</h2><p style="color:#a1a1aa">${t.artist}</p>${t.lyrics.map(l=>`<p>${l}</p>`).join("")}<button id="close">Close</button></div></div>` : "");
+}
+function playId(id){ i = Math.max(0, tracks.findIndex(t=>t.id===id)); pos = 0; playing = true; paint(); }
+document.body.addEventListener("click", e => {
+  const tabBtn = e.target.closest("[data-tab]");
+  const card = e.target.closest("[data-id]");
+  if (tabBtn){ tab = tabBtn.dataset.tab; paint(); }
+  else if (card) playId(card.dataset.id);
+  else if (e.target.id==="pp"){ playing = !playing; paint(); }
+  else if (e.target.id==="next"){ i = (i+1)%tracks.length; pos=0; paint(); }
+  else if (e.target.id==="prev"){ i = (i-1+tracks.length)%tracks.length; pos=0; paint(); }
+  else if (e.target.closest(".grow") || e.target.closest(".cover")){ full = true; paint(); }
+  else if (e.target.id==="close" || e.target.classList.contains("full")){ full = false; paint(); }
+});
+setInterval(() => { if (!playing) return; pos += 0.25; if (pos >= cur().duration){ pos = 0; i = (i+1)%tracks.length; } paint(); }, 250);
+paint();
+</script>
+</body>
+</html>
