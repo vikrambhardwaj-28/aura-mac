@@ -18,12 +18,15 @@ jobs:
       - name: Publish DMG on Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Aura Music 1.0.0
+          tag_name: v1.0.1
+          name: Aura Music 1.0.1
           body: |
             Unsigned Mac build (macOS 12+).
-            First launch: right-click Aura Music and choose Open.
-            The DMG is attached below.
+            Chrome/Safari mark it quarantined. If macOS says the app is damaged, run:
+            xattr -cr ~/Downloads/AuraMusic*.dmg
+            Then open the DMG again, copy Aura Music to Applications, and run:
+            xattr -cr "/Applications/Aura Music.app"
+            open "/Applications/Aura Music.app"
           files: build/AuraMusic.dmg
           make_latest: true
         env:

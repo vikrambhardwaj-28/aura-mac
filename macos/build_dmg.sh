@@ -17,7 +17,14 @@ swiftc -O "$DIR/main.swift" \
 
 cp "$DIR/Info.plist" "$APP/Contents/Info.plist"
 cp "$DIR/Resources/index.html" "$APP/Contents/Resources/index.html"
+chmod +x "$APP/Contents/MacOS/AuraMusic"
+
+echo "==> Ad-hoc signing"
+codesign --force --deep --sign - "$APP"
+codesign --verify --verbose=2 "$APP"
 
 echo "==> Creating DMG"
 hdiutil create -volname "Aura Music" -srcfolder "$APP" -ov -format UDZO "$DMG"
+codesign --force --sign - "$DMG" || true
 echo "DMG ready: $DMG"
+ls -lh "$DMG"
