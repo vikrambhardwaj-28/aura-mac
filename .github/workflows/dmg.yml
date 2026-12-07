@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   dmg:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build AuraMusic.dmg
@@ -21,8 +21,8 @@ jobs:
           tag_name: v1.0.0
           name: Aura Music 1.0.0
           body: |
-            Unsigned Apple Silicon / Intel Mac build (macOS 12+).
-            First launch: right-click Aura Music → Open.
+            Unsigned Mac build (macOS 12+).
+            First launch: right-click Aura Music and choose Open.
             The DMG is attached below.
           files: build/AuraMusic.dmg
           make_latest: true
